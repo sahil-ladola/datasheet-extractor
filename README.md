@@ -109,6 +109,22 @@ network is needed, and the same suite runs in GitHub Actions on every push.
 The two fixture PDFs under `tests/fixtures` are built by a standard-library
 script so they can be regenerated anywhere.
 
+## Working with Claude Code
+
+I built this project with Claude Code as my coding assistant. Three files in
+this repository control what it does here:
+
+- [`CLAUDE.md`](CLAUDE.md) gives it the commands, the architecture and the
+  testing rules. For example, the test suite must stay offline.
+- [`.claude/settings.json`](.claude/settings.json) lets it run `pytest`
+  without asking and stops it from reading `.env`, where the API key is kept.
+- [`.claude/hooks/protect_files.py`](.claude/hooks/protect_files.py) runs
+  before each file edit. It blocks changes to `.env`, database files and the
+  `schemas` folder.
+
+The hook covers Claude Code's edit and write tools, not shell commands. I do
+all pushes myself.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
