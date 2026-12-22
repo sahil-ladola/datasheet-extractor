@@ -10,6 +10,14 @@ click instead of an afternoon.
 
 ![Dashboard showing extracted sensor records with filters and a temperature-range chart](docs/screenshot.png)
 
+## Demo
+
+Short animated overview. The scenes are animated, the results are real.
+
+
+https://github.com/user-attachments/assets/37e3fc8d-a5e8-4576-a12e-96522de8fdcb
+
+
 ## Run it
 
 You need Python 3.12 and a free Google AI Studio key. Copy `.env.example` to
