@@ -22,3 +22,6 @@ dist/
 
 # Claude desktop app launch config
 .claude/settings.local.json
+
+# Local MCP config with laptop paths
+.mcp.json
