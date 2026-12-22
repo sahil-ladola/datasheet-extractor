@@ -27,7 +27,7 @@ python -m datasheet_extractor.pipeline datasheets/
 python -m datasheet_extractor.dashboard
 ```
 
-The first command installs the three libraries the tool uses. The second reads
+The first command installs the four libraries the tool uses. The second reads
 every PDF in the `datasheets` folder and writes what it finds to
 `datasheets.db`, printing one line per file. The third opens the dashboard at
 http://127.0.0.1:8050. Run the second command again whenever you add PDFs;
@@ -103,7 +103,7 @@ pip install -r requirements.txt -r requirements-dev.txt
 pytest
 ```
 
-The suite has 27 tests and runs offline in well under a second. The model is
+The suite has 29 tests and runs offline in well under a second. The model is
 replaced by a fake client that returns scripted replies, so no API key or
 network is needed, and the same suite runs in GitHub Actions on every push.
 The two fixture PDFs under `tests/fixtures` are built by a standard-library
