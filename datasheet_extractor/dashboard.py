@@ -395,7 +395,7 @@ def _answer_text(matched: list[dict[str, Any]], total: int) -> str:
     noun = "sensor matches" if len(matched) == 1 else "sensors match"
     text = f"{len(matched)} of {total} {noun}."
     if flagged:
-        text += f" {flagged} of them need attention."
+        text += f" {flagged} of them {'needs' if flagged == 1 else 'need'} attention."
     return text
 
 
