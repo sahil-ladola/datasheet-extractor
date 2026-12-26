@@ -1,0 +1,61 @@
+﻿source_file;field;unit;value
+balluff_BES516-363.pdf;manufacturer;;Balluff
+balluff_BES516-363.pdf;part_number;;
+balluff_BES516-363.pdf;sensor_type;;proximity
+balluff_BES516-363.pdf;supply_voltage_min;V;10
+balluff_BES516-363.pdf;supply_voltage_max;V;30
+balluff_BES516-363.pdf;output_signal;;NPN
+balluff_BES516-363.pdf;operating_temp_min;C;-25
+balluff_BES516-363.pdf;operating_temp_max;C;70
+balluff_BES516-363.pdf;measuring_range;;15 mm
+balluff_BES516-363.pdf;ip_rating;;
+balluff_BES516-363.pdf;response_time;ms;none
+balluff_BES516-363.pdf;weight;g;none
+endress_TR88_temperature.pdf;manufacturer;;Endress+Hauser
+endress_TR88_temperature.pdf;part_number;;TR88
+endress_TR88_temperature.pdf;sensor_type;;temperature
+endress_TR88_temperature.pdf;supply_voltage_min;V;none
+endress_TR88_temperature.pdf;supply_voltage_max;V;none
+endress_TR88_temperature.pdf;output_signal;;
+endress_TR88_temperature.pdf;operating_temp_min;C;
+endress_TR88_temperature.pdf;operating_temp_max;C;
+endress_TR88_temperature.pdf;measuring_range;;-200...+600 °C
+endress_TR88_temperature.pdf;ip_rating;;
+endress_TR88_temperature.pdf;response_time;ms;
+endress_TR88_temperature.pdf;weight;g;
+sick_IME12-08NPSZC0S.pdf;manufacturer;;SICK
+sick_IME12-08NPSZC0S.pdf;part_number;;IME12-08NPSZC0S
+sick_IME12-08NPSZC0S.pdf;sensor_type;;proximity
+sick_IME12-08NPSZC0S.pdf;supply_voltage_min;V;10
+sick_IME12-08NPSZC0S.pdf;supply_voltage_max;V;30
+sick_IME12-08NPSZC0S.pdf;output_signal;;PNP
+sick_IME12-08NPSZC0S.pdf;operating_temp_min;C;-25
+sick_IME12-08NPSZC0S.pdf;operating_temp_max;C;75
+sick_IME12-08NPSZC0S.pdf;measuring_range;;8 mm
+sick_IME12-08NPSZC0S.pdf;ip_rating;;IP67
+sick_IME12-08NPSZC0S.pdf;response_time;ms;none
+sick_IME12-08NPSZC0S.pdf;weight;g;none
+sick_IME18-08BPSZC0S.pdf;manufacturer;;SICK
+sick_IME18-08BPSZC0S.pdf;part_number;;IME18-08BPSZC0S
+sick_IME18-08BPSZC0S.pdf;sensor_type;;proximity
+sick_IME18-08BPSZC0S.pdf;supply_voltage_min;V;10
+sick_IME18-08BPSZC0S.pdf;supply_voltage_max;V;30
+sick_IME18-08BPSZC0S.pdf;output_signal;;PNP
+sick_IME18-08BPSZC0S.pdf;operating_temp_min;C;-25
+sick_IME18-08BPSZC0S.pdf;operating_temp_max;C;75
+sick_IME18-08BPSZC0S.pdf;measuring_range;;8 mm
+sick_IME18-08BPSZC0S.pdf;ip_rating;;IP67
+sick_IME18-08BPSZC0S.pdf;response_time;ms;none
+sick_IME18-08BPSZC0S.pdf;weight;g;none
+sick_WL4S-3P2232.pdf;manufacturer;;SICK
+sick_WL4S-3P2232.pdf;part_number;;WL4S-3P2232
+sick_WL4S-3P2232.pdf;sensor_type;;photoelectric
+sick_WL4S-3P2232.pdf;supply_voltage_min;V;10
+sick_WL4S-3P2232.pdf;supply_voltage_max;V;30
+sick_WL4S-3P2232.pdf;output_signal;;PNP
+sick_WL4S-3P2232.pdf;operating_temp_min;C;-40
+sick_WL4S-3P2232.pdf;operating_temp_max;C;60
+sick_WL4S-3P2232.pdf;measuring_range;;0 m ... 3 m
+sick_WL4S-3P2232.pdf;ip_rating;;"IP67; IP66"
+sick_WL4S-3P2232.pdf;response_time;ms;0.5
+sick_WL4S-3P2232.pdf;weight;g;30

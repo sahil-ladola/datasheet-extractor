@@ -64,8 +64,9 @@ Each PDF passes through four small components, each with one job:
    creates a second one.
 
 The list of fields lives in one JSON file, [schemas/sensor.json](schemas/sensor.json).
-It drives the prompt, the parsing and the validation, so adding a field is a
-one-line change. Motors and bearings would each get their own schema file.
+It drives the prompt, the parsing and the validation, so a new field starts
+there. The dashboard column and the tests are updated separately. Motors and
+bearings would each get their own schema file.
 
 The dashboard reads only from the database. It never touches PDFs or the
 model, so it can be opened while the pipeline is running.
@@ -74,6 +75,58 @@ model, so it can be opened while the pipeline is running.
 `LLMClient`, and the shipped implementation uses Google Gemini. Supporting
 another provider means writing one small class; nothing else changes. The
 model name can be overridden with the `GEMINI_MODEL` environment variable.
+
+## Ask Claude (MCP server)
+
+[`mcp_server.py`](datasheet_extractor/mcp_server.py) is a small MCP server that
+lets Claude search the database. Run the pipeline first, then connect the
+server to Claude Code from the project folder:
+
+```bash
+claude mcp add --scope project datasheets -- python -m datasheet_extractor.mcp_server
+```
+
+Now you can ask "Which sensors work below -20 °C?". The server has one tool,
+`find_sensors`, which compares one field with a value. If the field name is
+wrong, Claude gets the list of valid names. The server runs on your own
+computer, but the records it finds are sent to Claude.
+
+## Check the accuracy
+
+The validator catches impossible values, not plausible wrong ones. To count
+those, compare the database with values you have read from the PDFs yourself:
+
+```bash
+python -m datasheet_extractor.accuracy --template 5
+```
+
+This writes an empty table for five random datasheets to `accuracy/truth.csv`.
+Fill in the `value` column from the PDFs, with `none` where a datasheet does
+not give the value. Then run the comparison, which needs no model request:
+
+```bash
+python -m datasheet_extractor.accuracy
+```
+
+It prints how many values are correct, in total and per field, and lists every
+mistake.
+
+**Result on 26 December 2026: 45 of 52 values correct (86.5%), five random
+datasheets.** Claude located the values in the PDFs and I checked each one
+against the page. The table is in [`accuracy/truth.csv`](accuracy/truth.csv).
+What is behind the number:
+
+- Four of the seven mistakes are differences in wording, such as "IP67, IP66"
+  instead of "IP67; IP66". They still count as mistakes.
+- One value is missing because the page with the sensing range was not sent to
+  the model.
+- The other two come from a 95-page catalogue. The pages with the right sensor
+  were not sent, so the model described a different one. Eight more values from
+  this file count as correct, but only because both sensors share them.
+- Eight cells are empty and not counted, because the datasheet gives different
+  values for different versions of the product.
+
+Five datasheets are a small sample, so this is an indication, not a guarantee.
 
 ## Limitations
 
@@ -86,6 +139,9 @@ model name can be overridden with the `GEMINI_MODEL` environment variable.
   testing, a 20-page temperature transmitter datasheet lost its voltage and
   temperature fields this way. Such records are stored with errors so they
   are visible, not silently dropped.
+- **Catalogues do not work.** The tool stores one record per PDF and sends only
+  a few pages to the model. For a catalogue with many products, those can be the
+  wrong pages, and the record then describes a different sensor.
 - **Multi-product datasheets confuse the part number.** A sheet covering a
   whole product family yields one record, and the model may pick one variant
   or list several in the part-number field.
@@ -111,7 +167,7 @@ pip install -r requirements.txt -r requirements-dev.txt
 pytest
 ```
 
-The suite has 29 tests and runs offline in well under a second. The model is
+The suite has 43 tests and runs offline in well under a second. The model is
 replaced by a fake client that returns scripted replies, so no API key or
 network is needed, and the same suite runs in GitHub Actions on every push.
 The two fixture PDFs under `tests/fixtures` are built by a standard-library
@@ -119,7 +175,7 @@ script so they can be regenerated anywhere.
 
 ## Working with Claude Code
 
-I built this project with Claude Code as my coding assistant. Four files in
+I built this project with Claude Code as my coding assistant. Five files in
 this repository control what it does here:
 
 - [`CLAUDE.md`](CLAUDE.md) gives it the commands, the architecture and the
@@ -127,11 +183,14 @@ this repository control what it does here:
 - [`.claude/settings.json`](.claude/settings.json) lets it run `pytest`
   without asking and stops it from reading `.env`, where the API key is kept.
 - [`.claude/hooks/protect_files.py`](.claude/hooks/protect_files.py) runs
-  before each file edit. It blocks changes to `.env`, database files and the
-  `schemas` folder.
-  - [`.claude/skills/add-sensor-field`](.claude/skills/add-sensor-field/SKILL.md)
+  before each file edit. It blocks changes to `.env`, database files, the
+  `schemas` folder and the checked values in `accuracy/truth.csv`.
+- [`.claude/skills/add-sensor-field`](.claude/skills/add-sensor-field/SKILL.md)
   is a skill with the steps for adding a new field. It stops and waits while I
   edit the schema myself.
+- [`.claude/skills/check-accuracy`](.claude/skills/check-accuracy/SKILL.md)
+  is a skill that runs the accuracy check and looks for the cause of each
+  mistake.
 
 The hook covers Claude Code's edit and write tools, not shell commands. I do
 all pushes myself.

@@ -38,6 +38,7 @@ DEFAULT_KEYWORDS: tuple[str, ...] = (
     "operating temperature",
     "ambient temperature",
     "measuring range",
+    "sensing range",
     "output",
     "protection",
     "response time",

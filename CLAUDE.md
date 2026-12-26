@@ -10,6 +10,7 @@ pytest                                                     # full suite, offline
 pytest tests/test_validator.py::test_boundary_values_are_inside_the_range   # one test
 python -m datasheet_extractor.pipeline datasheets/         # extract every PDF in a folder (needs GOOGLE_API_KEY in .env)
 python -m datasheet_extractor.dashboard                    # Dash app on http://127.0.0.1:8050
+python -m datasheet_extractor.accuracy                     # compare the database with accuracy/truth.csv; --template 5 writes an empty table
 python tests/fixtures/make_fixture.py                      # regenerate the two fixture PDFs
 python docs/make_screenshot.py http://127.0.0.1:8050       # README screenshot; needs a running dashboard, Selenium and Chrome
 ```
@@ -20,16 +21,18 @@ There is no linter or formatter configured. CI (`.github/workflows/ci.yml`) only
 
 One direction of flow, one job per module:
 
-`loader.DocumentLoader` (PDF to page strings) → `selection.select_pages` (keyword-scored pages under a character cap) → `extractor.Extractor` (prompt, call, parse) → `validator.Validator` (clean values plus `Problem` list) → `store.Store` (SQLite). `pipeline.Pipeline` wires them; `dashboard.py` reads only from `Store`.
+`loader.DocumentLoader` (PDF to page strings) → `selection.select_pages` (keyword-scored pages under a character cap) → `extractor.Extractor` (prompt, call, parse) → `validator.Validator` (clean values plus `Problem` list) → `store.Store` (SQLite). `pipeline.Pipeline` wires them; `dashboard.py`, `mcp_server.py` and `accuracy.py` read only from `Store`.
 
 Things that span files and are easy to miss:
 
-- **`schemas/sensor.json` is the single source of truth.** `schema.load_schema` turns it into `FieldSpec` dataclasses used by both the extractor (prompt text, which keys survive) and the validator (units, ranges, enums, patterns). Adding a field is a JSON edit. A number field's `unit` must have an entry in `validator.UNIT_CONVERSIONS` or the `Validator` constructor raises.
+- **`schemas/sensor.json` is the single source of truth.** `schema.load_schema` turns it into `FieldSpec` dataclasses used by both the extractor (prompt text, which keys survive) and the validator (units, ranges, enums, patterns). Adding a field starts with a JSON edit by the owner; the remaining steps are in `.claude/skills/add-sensor-field/SKILL.md`. A number field's `unit` must have an entry in `validator.UNIT_CONVERSIONS` or the `Validator` constructor raises.
 - **The model sits behind `extractor.LLMClient`**, a one-method ABC (`complete(prompt) -> str`). `GeminiClient` is the only code that imports the provider SDK, and it does so inside `__init__`. Tests never import it except to check the missing-key error.
 - **Data contract between stages:** the extractor returns every schema key; number fields are `{"value", "unit"}` dicts or `None`, strings and enums are `str` or `None`. The extractor never judges values; the validator never calls the model.
 - **Validator severities are fixed:** missing required field, unknown unit and non-numeric or non-finite number are `error` and the value becomes `None`; out of range, unknown enum value, pattern mismatch and missing unit are `warning` and the value is kept.
 - **Store has two tables.** `records` holds fixed columns plus `data` and `problems` as JSON text, queried with SQLite `json_extract`. `files` remembers every PDF by SHA-256 with an outcome. Upsert identity is the file hash first, then manufacturer plus part number, so a re-extracted file updates its own row even if the model words the part number differently.
 - **Pipeline outcomes per file:** `unchanged` (hash seen and not failed), `skipped` (`NoTextError`, scanned PDF), `failed` (any extraction, validation or storage exception, retried automatically next run), `stored`, `deferred` (an earlier file hit HTTP 429, so the rest of the batch is left untouched). A single bad file must never abort the batch; keep new stages inside that error handling.
+- **The MCP server has one tool, `find_sensors`**, over stdio. Do not use `print` in `mcp_server.py`, because stdout carries the protocol. An unknown field name must raise `ToolError`; `Store.find` alone returns an empty list, which looks like "no sensor matches".
+- **`accuracy/truth.csv` is changed by the owner only**, after checking each value against the PDF. Never write values into it. `none` means the datasheet does not give the value; an empty cell is not counted.
 - **Dashboard filtering is the pure function `filter_rows`**, tested without a browser. The page layout is a sentence of inline controls; styling lives in `datasheet_extractor/assets/style.css`, which Dash serves automatically.
 
 ## Testing
