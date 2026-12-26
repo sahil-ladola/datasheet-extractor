@@ -119,7 +119,7 @@ script so they can be regenerated anywhere.
 
 ## Working with Claude Code
 
-I built this project with Claude Code as my coding assistant. Three files in
+I built this project with Claude Code as my coding assistant. Four files in
 this repository control what it does here:
 
 - [`CLAUDE.md`](CLAUDE.md) gives it the commands, the architecture and the
@@ -129,6 +129,9 @@ this repository control what it does here:
 - [`.claude/hooks/protect_files.py`](.claude/hooks/protect_files.py) runs
   before each file edit. It blocks changes to `.env`, database files and the
   `schemas` folder.
+  - [`.claude/skills/add-sensor-field`](.claude/skills/add-sensor-field/SKILL.md)
+  is a skill with the steps for adding a new field. It stops and waits while I
+  edit the schema myself.
 
 The hook covers Claude Code's edit and write tools, not shell commands. I do
 all pushes myself.
